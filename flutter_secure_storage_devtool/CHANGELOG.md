@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.3
+- Upgraded to support device_info_plus version 12.0.0
+
 ## 0.3.2
 
 * **IMPROVED:** Removed verbose debug output

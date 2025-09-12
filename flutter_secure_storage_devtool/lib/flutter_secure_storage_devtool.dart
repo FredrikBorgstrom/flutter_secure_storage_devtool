@@ -190,7 +190,7 @@ Future<void> _handleStorageCommand(
       case 'deleteAll':
         try {
           // Check what data exists before deletion
-          final beforeData = await storage.readAll();
+          // final beforeData = await storage.readAll();
 
           // Perform the delete all operation
           await storage.deleteAll();
@@ -213,8 +213,9 @@ Future<void> _handleStorageCommand(
           postSecureStorageUpdateToDevTools('*', null, 'deleteAll');
           // Also post fresh data to update the full view
           postSecureStorageToDevTools(storage);
-        } catch (e, stackTrace) {
+        } catch (e) {
           // Still post updates to show the current state
+
           postSecureStorageToDevTools(storage);
         }
         break;
@@ -422,7 +423,7 @@ void _registerCommandExtension() {
               'No storage instance available',
             );
           }
-        } catch (e, stackTrace) {
+        } catch (e) {
           return developer.ServiceExtensionResponse.error(
             2,
             'Command processing error: $e',
@@ -483,7 +484,7 @@ void _registerCommandExtension() {
 
     // Mark extensions as registered
     _extensionsRegistered = true;
-  } catch (e, stackTrace) {
+  } catch (e) {
     // Error handling without logging
   }
 }
@@ -598,7 +599,7 @@ void testServiceExtensions() {
 
     // Also ensure our main extensions are registered
     _registerCommandExtension();
-  } catch (e, stackTrace) {
+  } catch (e) {
     // Error handling without logging
   }
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.4
+- Upgraded to support flutter_lints 6.0.0 as dev extension
+
 ## 0.3.3
 - Upgraded to support device_info_plus version 12.0.0
 

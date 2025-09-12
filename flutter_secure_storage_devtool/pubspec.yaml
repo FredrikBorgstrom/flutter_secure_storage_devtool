@@ -1,6 +1,6 @@
 name: flutter_secure_storage_devtool
 description: A comprehensive Flutter DevTools extension for real-time inspection and management of Flutter Secure Storage. 
-version: 0.3.3
+version: 0.3.4
 homepage: https://github.com/FredrikBorgstrom/flutter_secure_storage_devtool
 repository: https://github.com/FredrikBorgstrom/flutter_secure_storage_devtool
 topics: [flutter, secure-storage, devtools, extension]
@@ -19,7 +19,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: ">=5.0.0 <7.0.0"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

@@ -1,7 +1,16 @@
 # Changelog
 
+## 0.3.5
+
+* **IMPROVED:** Updated all direct dependencies to their latest stable versions.
+* **IMPROVED:** Added WASM-compatible web device detection while preserving
+  detailed native device information.
+* **FIXED:** Raised dependency lower bounds to match the APIs used by the
+  package and pass downgrade analysis.
+
 ## 0.3.4
-- Upgraded to support flutter_lints 6.0.0 as dev extension
+
+* Upgraded to support flutter_lints 6.0.0 as dev extension
 
 ## 0.3.3
 - Upgraded to support device_info_plus version 12.0.0
@@ -65,4 +74,4 @@
 * Added settings for customizing the display
 * Added support for filtering null values
 * Added support for showing newest entries on top
-* Added support for clearing data on reload 
+* Added support for clearing data on reload

@@ -44,10 +44,10 @@ A powerful DevTools extension for monitoring and managing Flutter Secure Storage
 
 ```yaml
 dependencies:
-  flutter_secure_storage: ^9.0.0
+  flutter_secure_storage: ^10.3.1
   
 dev_dependencies:
-  flutter_secure_storage_devtool: ^0.1.0
+  flutter_secure_storage_devtool: ^0.3.5
 ```
 
 ### 2. Setup Monitoring
@@ -391,4 +391,4 @@ flutter_secure_storage_devtool_extension_web/
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the LICENSE file for details. 
+This project is licensed under the MIT License - see the LICENSE file for details.

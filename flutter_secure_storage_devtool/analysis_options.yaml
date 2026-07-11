@@ -12,8 +12,6 @@ linter:
     - control_flow_in_finally
     - empty_statements
     - hash_and_equals
-    - iterable_contains_unrelated_type
-    - list_remove_unrelated_type
     - no_duplicate_case_values
     - prefer_const_constructors
     - prefer_const_declarations
@@ -26,4 +24,4 @@ linter:
     - throw_in_finally
     - unnecessary_statements
     - unrelated_type_equality_checks
-    - valid_regexps 
+    - valid_regexps

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -59,7 +58,7 @@ Future<void> postSecureStorageToDevTools(FlutterSecureStorage storage) async {
   if (!kDebugMode) return;
   try {
     // Get device information using device_info_plus
-    final deviceInfo = await _getDeviceInfo();
+    final deviceInfo = await getDeviceInfo();
 
     // Read all values from secure storage
     final Map<String, String> allValues = await storage.readAll();
@@ -128,7 +127,7 @@ Future<void> postSecureStorageUpdateToDevTools(
   if (!kDebugMode) return;
   try {
     // Get device information using device_info_plus
-    final deviceInfo = await _getDeviceInfo();
+    final deviceInfo = await getDeviceInfo();
 
     final messageData = {
       'key': key,
@@ -154,12 +153,15 @@ Future<void> postSecureStorageUpdateToDevTools(
 ///   [command]: The command object containing operation details.
 ///   [storage]: The Flutter Secure Storage instance to operate on.
 Future<void> _handleStorageCommand(
-    Map<String, dynamic> command, FlutterSecureStorage storage) async {
+  Map<String, dynamic> command,
+  FlutterSecureStorage storage,
+) async {
   try {
     final operation = command['operation'] as String?;
     final key = command['key'] as String?;
-    final value =
-        command.containsKey('value') ? command['value'] as String? : null;
+    final value = command.containsKey('value')
+        ? command['value'] as String?
+        : null;
 
     // Validate required parameters based on operation
     if (operation == 'deleteAll') {
@@ -228,54 +230,6 @@ Future<void> _handleStorageCommand(
   }
 }
 
-/// Helper function to get device information
-Future<Map<String, String>> _getDeviceInfo() async {
-  final deviceInfoPlugin = DeviceInfoPlugin();
-  String deviceId = 'unknown-device';
-  String deviceName = 'Unknown Device';
-
-  if (kIsWeb) {
-    // Web platform
-    final webInfo = await deviceInfoPlugin.webBrowserInfo;
-    deviceId = 'web-${webInfo.browserName.toString().toLowerCase()}';
-    deviceName = '${webInfo.browserName} on ${webInfo.platform}';
-  } else if (Platform.isAndroid) {
-    // Android platform
-    final androidInfo = await deviceInfoPlugin.androidInfo;
-    deviceId = androidInfo.id;
-    deviceName = androidInfo.model;
-  } else if (Platform.isIOS) {
-    // iOS platform
-    final iosInfo = await deviceInfoPlugin.iosInfo;
-    deviceId = iosInfo.identifierForVendor ?? 'unknown-ios';
-    deviceName = iosInfo.utsname.machine;
-  } else if (Platform.isMacOS) {
-    // macOS platform
-    final macOsInfo = await deviceInfoPlugin.macOsInfo;
-    deviceId = macOsInfo.systemGUID ?? 'unknown-macos';
-    deviceName = '${macOsInfo.computerName} (macOS ${macOsInfo.osRelease})';
-  } else if (Platform.isWindows) {
-    // Windows platform
-    final windowsInfo = await deviceInfoPlugin.windowsInfo;
-    deviceId = windowsInfo.deviceId;
-    deviceName = '${windowsInfo.computerName} (Windows)';
-  } else if (Platform.isLinux) {
-    // Linux platform
-    final linuxInfo = await deviceInfoPlugin.linuxInfo;
-    deviceId = linuxInfo.machineId ?? 'unknown-linux';
-    deviceName = linuxInfo.prettyName;
-  } else {
-    // Fallback for other platforms
-    deviceId = 'device-${DateTime.now().millisecondsSinceEpoch}';
-    deviceName = 'Unknown Platform';
-  }
-
-  return {
-    'deviceId': deviceId,
-    'deviceName': deviceName,
-  };
-}
-
 /// Registers listeners for changes to Flutter Secure Storage and posts updates to DevTools.
 ///
 /// This function sets up real-time listeners for all existing keys and automatically
@@ -286,7 +240,7 @@ Future<Map<String, String>> _getDeviceInfo() async {
 ///   [storage]: The Flutter `FlutterSecureStorage` instance from your app.
 ///   [recheckInterval]: How often to check for new keys (defaults to 5 seconds).
 ///
-/// Returns a [StreamSubscription] that can be cancelled to stop monitoring.
+/// Returns a [Timer] that can be cancelled to stop monitoring.
 ///
 /// Example:
 /// ```dart
@@ -400,87 +354,89 @@ void _registerCommandExtension() {
 
   try {
     // Register test communication handler first
-    developer.registerExtension(
-      'ext.secure_storage.testCommunication',
-      (method, parameters) async {
-        return developer.ServiceExtensionResponse.result(
-            '{"success": true, "message": "Test communication working!"}');
-      },
-    );
+    developer.registerExtension('ext.secure_storage.testCommunication', (
+      method,
+      parameters,
+    ) async {
+      return developer.ServiceExtensionResponse.result(
+        '{"success": true, "message": "Test communication working!"}',
+      );
+    });
 
     // Register command handler
-    developer.registerExtension(
-      'ext.secure_storage.command',
-      (method, parameters) async {
-        try {
-          if (_globalStorageInstance != null) {
-            await _handleStorageCommand(parameters, _globalStorageInstance!);
-            return developer.ServiceExtensionResponse.result(
-                '{"success": true}');
-          } else {
-            return developer.ServiceExtensionResponse.error(
-              1,
-              'No storage instance available',
-            );
-          }
-        } catch (e) {
+    developer.registerExtension('ext.secure_storage.command', (
+      method,
+      parameters,
+    ) async {
+      try {
+        if (_globalStorageInstance != null) {
+          await _handleStorageCommand(parameters, _globalStorageInstance!);
+          return developer.ServiceExtensionResponse.result('{"success": true}');
+        } else {
           return developer.ServiceExtensionResponse.error(
-            2,
-            'Command processing error: $e',
+            1,
+            'No storage instance available',
           );
         }
-      },
-    );
+      } catch (e) {
+        return developer.ServiceExtensionResponse.error(
+          2,
+          'Command processing error: $e',
+        );
+      }
+    });
 
     // Register initial data request handler
-    developer.registerExtension(
-      'ext.secure_storage.requestInitialData',
-      (method, parameters) async {
-        if (_globalStorageInstance != null) {
-          try {
-            // Post initial data to DevTools
-            await postSecureStorageToDevTools(_globalStorageInstance!);
-            return developer.ServiceExtensionResponse.result(
-                '{"success": true, "message": "Initial data posted successfully"}');
-          } catch (e) {
-            return developer.ServiceExtensionResponse.error(
-              3,
-              'Error posting initial data: $e',
-            );
-          }
+    developer.registerExtension('ext.secure_storage.requestInitialData', (
+      method,
+      parameters,
+    ) async {
+      if (_globalStorageInstance != null) {
+        try {
+          // Post initial data to DevTools
+          await postSecureStorageToDevTools(_globalStorageInstance!);
+          return developer.ServiceExtensionResponse.result(
+            '{"success": true, "message": "Initial data posted successfully"}',
+          );
+        } catch (e) {
+          return developer.ServiceExtensionResponse.error(
+            3,
+            'Error posting initial data: $e',
+          );
         }
+      }
 
-        return developer.ServiceExtensionResponse.error(
-          1,
-          'No storage instance available',
-        );
-      },
-    );
+      return developer.ServiceExtensionResponse.error(
+        1,
+        'No storage instance available',
+      );
+    });
 
     // Register refresh data handler (for manual data refresh)
-    developer.registerExtension(
-      'ext.secure_storage.refreshData',
-      (method, parameters) async {
-        if (_globalStorageInstance != null) {
-          try {
-            // Post fresh data to DevTools
-            await postSecureStorageToDevTools(_globalStorageInstance!);
-            return developer.ServiceExtensionResponse.result(
-                '{"success": true, "message": "Data refreshed successfully"}');
-          } catch (e) {
-            return developer.ServiceExtensionResponse.error(
-              3,
-              'Error refreshing data: $e',
-            );
-          }
+    developer.registerExtension('ext.secure_storage.refreshData', (
+      method,
+      parameters,
+    ) async {
+      if (_globalStorageInstance != null) {
+        try {
+          // Post fresh data to DevTools
+          await postSecureStorageToDevTools(_globalStorageInstance!);
+          return developer.ServiceExtensionResponse.result(
+            '{"success": true, "message": "Data refreshed successfully"}',
+          );
+        } catch (e) {
+          return developer.ServiceExtensionResponse.error(
+            3,
+            'Error refreshing data: $e',
+          );
         }
+      }
 
-        return developer.ServiceExtensionResponse.error(
-          1,
-          'No storage instance available',
-        );
-      },
-    );
+      return developer.ServiceExtensionResponse.error(
+        1,
+        'No storage instance available',
+      );
+    });
 
     // Mark extensions as registered
     _extensionsRegistered = true;
@@ -588,14 +544,14 @@ void testServiceExtensions() {
 
   try {
     // Try to register a simple test extension
-    developer.registerExtension(
-      'ext.secure_storage.diagnostic',
-      (method, parameters) async {
-        return developer.ServiceExtensionResponse.result(
-          '{"success": true, "message": "Service extensions are working!", "timestamp": "${DateTime.now().toIso8601String()}"}',
-        );
-      },
-    );
+    developer.registerExtension('ext.secure_storage.diagnostic', (
+      method,
+      parameters,
+    ) async {
+      return developer.ServiceExtensionResponse.result(
+        '{"success": true, "message": "Service extensions are working!", "timestamp": "${DateTime.now().toIso8601String()}"}',
+      );
+    });
 
     // Also ensure our main extensions are registered
     _registerCommandExtension();

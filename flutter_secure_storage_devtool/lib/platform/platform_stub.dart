@@ -9,3 +9,8 @@ class Platform {
   static bool get isWindows => throw UnsupportedError('Platform not supported');
   static bool get isLinux => throw UnsupportedError('Platform not supported');
 }
+
+Future<Map<String, String>> getDeviceInfo() async => <String, String>{
+  'deviceId': 'unknown-device',
+  'deviceName': 'Unknown Platform',
+};

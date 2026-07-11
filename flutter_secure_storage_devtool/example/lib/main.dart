@@ -49,7 +49,6 @@ class _MyHomePageState extends State<MyHomePage> {
     // Set up the DevTools listener using the improved real-time approach
     if (kDebugMode) {
       _monitoringTimer = registerSecureStorageListener(_storage);
-      print('DevTools monitoring started with real-time listeners!');
     }
   }
 
@@ -62,7 +61,6 @@ class _MyHomePageState extends State<MyHomePage> {
     if (kDebugMode && _monitoringTimer != null) {
       _monitoringTimer!.cancel();
       stopSecureStorageListener(_storage);
-      print('DevTools monitoring stopped');
     }
 
     super.dispose();
@@ -70,6 +68,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   Future<void> _loadValues() async {
     final values = await _storage.readAll();
+    if (!mounted) return;
     setState(() {
       _values.clear();
       _values.addAll(values);
@@ -103,6 +102,7 @@ class _MyHomePageState extends State<MyHomePage> {
     // This demonstrates manual posting if you prefer more control
     if (kDebugMode) {
       await postSecureStorageToDevTools(_storage);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Manually synced to DevTools!')),
       );

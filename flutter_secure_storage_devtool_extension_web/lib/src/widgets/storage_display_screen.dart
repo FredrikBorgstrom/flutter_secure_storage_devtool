@@ -333,6 +333,7 @@ class _StorageDisplayScreenState extends State<StorageDisplayScreen>
         title: const Text('Flutter Secure Storage DevTool'),
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
           tabs: [
             Tab(text: 'All Data (${_allDataList.length})'),
             Tab(text: 'Updates (${_updatesList.length})'),

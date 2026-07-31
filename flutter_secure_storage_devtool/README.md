@@ -47,7 +47,7 @@ dependencies:
   flutter_secure_storage: ^10.3.1
   
 dev_dependencies:
-  flutter_secure_storage_devtool: ^0.3.5
+  flutter_secure_storage_devtool: ^0.3.6
 ```
 
 ### 2. Setup Monitoring

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6
+
+* **FIXED:** Prevented the DevTools extension from crashing with a
+  `TabAlignment.start` assertion on current Flutter versions by making the main
+  tab bar scrollable.
+
 ## 0.3.5
 
 * **IMPROVED:** Updated all direct dependencies to their latest stable versions.

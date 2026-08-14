@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.7
+
+* **NEW:** Added a case-insensitive key filter to the All Data tab.
+* **FIXED:** Changed the All Data tab count to show the number of stored keys
+  instead of the snapshot history length, which is capped at 50.
+* **IMPROVED:** Upgraded `flutter_secure_storage` to 11.0.0 and
+  `cupertino_icons` to 1.0.9.
+
 ## 0.3.6
 
 * **FIXED:** Prevented the DevTools extension from crashing with a

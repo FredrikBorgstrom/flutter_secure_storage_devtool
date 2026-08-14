@@ -7,6 +7,7 @@ import 'package:vm_service/vm_service.dart' show Event;
 
 import '../models/secure_storage_data.dart';
 import '../services/storage_service.dart';
+import '../utils/storage_data_utils.dart';
 import 'settings_tab.dart';
 import 'storage_record_card.dart';
 
@@ -25,6 +26,7 @@ class _StorageDisplayScreenState extends State<StorageDisplayScreen>
   List<SecureStorageUpdate> _updatesList = [];
   bool _showNewestOnTop = false;
   String _selectedDeviceId = '';
+  String _keyFilter = '';
 
   // Track expanded records
   Set<String> _expandedRecords = <String>{};
@@ -328,6 +330,13 @@ class _StorageDisplayScreenState extends State<StorageDisplayScreen>
 
   @override
   Widget build(BuildContext context) {
+    final storedKeyCount =
+        currentStorageData(
+          _allDataList,
+          showNewestOnTop: _showNewestOnTop,
+        )?.storageData.length ??
+        0;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Flutter Secure Storage DevTool'),
@@ -335,7 +344,7 @@ class _StorageDisplayScreenState extends State<StorageDisplayScreen>
           controller: _tabController,
           isScrollable: true,
           tabs: [
-            Tab(text: 'All Data (${_allDataList.length})'),
+            Tab(text: 'All Data ($storedKeyCount)'),
             Tab(text: 'Updates (${_updatesList.length})'),
             const Tab(text: 'Settings'),
           ],
@@ -441,11 +450,13 @@ class _StorageDisplayScreenState extends State<StorageDisplayScreen>
     }
 
     // Get the most recent storage snapshot
-    final latestData =
-        _showNewestOnTop ? _allDataList.first : _allDataList.last;
-    final entries = latestData.storageData.entries.toList();
+    final latestData = currentStorageData(
+      _allDataList,
+      showNewestOnTop: _showNewestOnTop,
+    )!;
+    final allEntries = latestData.storageData.entries.toList();
 
-    if (entries.isEmpty) {
+    if (allEntries.isEmpty) {
       return const Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -466,6 +477,8 @@ class _StorageDisplayScreenState extends State<StorageDisplayScreen>
         ),
       );
     }
+
+    final entries = filterStorageEntries(latestData.storageData, _keyFilter);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -562,45 +575,69 @@ class _StorageDisplayScreenState extends State<StorageDisplayScreen>
           ),
         ),
 
-        // Storage records list
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.all(8.0),
-            itemCount: entries.length,
-            itemBuilder: (context, index) {
-              final entry = entries[index];
-              final isExpanded = _expandedRecords.contains(entry.key);
-
-              return StorageRecordCard(
-                storageKey: entry.key,
-                value: entry.value?.toString(),
-                isExpanded: isExpanded,
-                onTap: () {
-                  setState(() {
-                    if (isExpanded) {
-                      _expandedRecords.remove(entry.key);
-                    } else {
-                      _expandedRecords.add(entry.key);
-                    }
-                  });
-                },
-                onCopy:
-                    () => _copyValueToClipboard(
-                      entry.key,
-                      entry.value?.toString(),
-                    ),
-                onEdit:
-                    () =>
-                        _showEditKeyDialog(entry.key, entry.value?.toString()),
-                onEditKey:
-                    () => _showRenameKeyDialog(
-                      entry.key,
-                      entry.value?.toString(),
-                    ),
-                onDelete: () => _showDeleteKeyDialog(entry.key),
-              );
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: TextField(
+            key: const ValueKey('key-filter-field'),
+            decoration: const InputDecoration(
+              labelText: 'Filter keys',
+              hintText: 'Enter part of a key',
+              prefixIcon: Icon(Icons.search),
+              border: OutlineInputBorder(),
+            ),
+            onChanged: (value) {
+              setState(() {
+                _keyFilter = value;
+              });
             },
           ),
+        ),
+
+        // Storage records list
+        Expanded(
+          child: entries.isEmpty
+              ? Center(
+                  child: Text(
+                    'No keys match "${_keyFilter.trim()}".',
+                    style: const TextStyle(fontSize: 16, color: Colors.grey),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(8.0),
+                  itemCount: entries.length,
+                  itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    final isExpanded = _expandedRecords.contains(entry.key);
+
+                    return StorageRecordCard(
+                      storageKey: entry.key,
+                      value: entry.value?.toString(),
+                      isExpanded: isExpanded,
+                      onTap: () {
+                        setState(() {
+                          if (isExpanded) {
+                            _expandedRecords.remove(entry.key);
+                          } else {
+                            _expandedRecords.add(entry.key);
+                          }
+                        });
+                      },
+                      onCopy: () => _copyValueToClipboard(
+                        entry.key,
+                        entry.value?.toString(),
+                      ),
+                      onEdit: () => _showEditKeyDialog(
+                        entry.key,
+                        entry.value?.toString(),
+                      ),
+                      onEditKey: () => _showRenameKeyDialog(
+                        entry.key,
+                        entry.value?.toString(),
+                      ),
+                      onDelete: () => _showDeleteKeyDialog(entry.key),
+                    );
+                  },
+                ),
         ),
       ],
     );

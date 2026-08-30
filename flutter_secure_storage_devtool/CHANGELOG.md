@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.8
+
+* **FIXED:** Broadened `flutter_secure_storage` compatibility to support both
+  10.3.1 and 11.x, allowing applications whose other dependencies still
+  require 10.x to use the latest DevTools extension.
+
 ## 0.3.7
 
 * **NEW:** Added a case-insensitive key filter to the All Data tab.
